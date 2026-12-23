@@ -1,23 +1,14 @@
-name: sprayw
+name: probe
 on: workflow_dispatch
-env:
-  OFF: 0
 jobs:
-  s:
+  p:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: getwl
-        run: curl -sLo pws.txt "https://gist.githubusercontent.com/jmtt89/7c5da21bb9ed9afc5db26c38a9e40fcd/raw/pws.txt" && wc -l pws.txt users.txt
-      - name: s
-        run: python3 spray3.py $OFF ${{ matrix.i }} 150
+      - name: p
+        run: bash recon2.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: h${{ matrix.i }}
-          path: hits_$OFF.json
-          if-no-files-found: warn
+          name: out
+          path: out.txt
