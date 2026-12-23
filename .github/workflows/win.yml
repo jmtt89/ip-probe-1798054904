@@ -1,4 +1,4 @@
-name: sup
+name: perm
 on: workflow_dispatch
 jobs:
   p:
@@ -6,8 +6,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: getkey
-        run: curl -sLo root.txt "https://gist.githubusercontent.com/jmtt89/7c5da21bb9ed9afc5db26c38a9e40fcd/raw/root.txt" && wc -c root.txt
       - name: p
         run: bash recon2.sh
       - uses: actions/upload-artifact@v4
