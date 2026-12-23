@@ -1,18 +1,16 @@
 #!/bin/bash
 o=out.txt; > $o
-p(){ echo "### GET $1" >> $o; curl -sk --max-time 20 -D /tmp/h -o /tmp/b "$1" || true; grep -iE '^HTTP|^content-type|^allow|^www-auth|^location' /tmp/h | head -5 >> $o; echo "len=$(wc -c < /tmp/b) :: $(head -c 300 /tmp/b | tr -d '\n')" >> $o; }
-q(){ echo "### POST $1" >> $o; curl -sk --max-time 20 -X POST -H 'Content-Type: application/json' -d "${2:-{\\}}" -D /tmp/h -o /tmp/b "$1" || true; grep -iE '^HTTP|^content-type|^allow|^www-auth' /tmp/h | head -5 >> $o; echo "len=$(wc -c < /tmp/b) :: $(head -c 300 /tmp/b | tr -d '\n')" >> $o; }
-B=https://elastic.messangi.me
-p $B/raven/docs
-p $B/raven/v1/reports/sms-report
-p "$B/raven/v1/reports/sms-report?from=2026-12-01&to=2026-12-23&limit=5"
-p $B/raven/v1/reports/sms-report/count
-p $B/raven/v1/mlog
-p $B/raven/v1/reports/sms-delivery
-p $B/raven/v1/messages
-p $B/missandei/v2/mlog?limit=3
-p $B/missandei/v3/mlog?limit=3
-p "$B/kingslanding/v2/mlog?limit=3"
-q $B/raven/v1/reports/sms-report
-q "$B/raven/v1/reports/sms-report?limit=3"
+curl -skL --max-time 40 -o raven_openapi.json "https://elastic.messangi.me/raven/docs"; echo "raven openapi $(wc -c < raven_openapi.json)" >> $o
+python3 - <<'PY' >> $o
+import json
+try:
+    d=json.load(open('raven_openapi.json'))
+    print("title",d.get('info',{}).get('title'))
+    for p in sorted(d.get('paths',{})):
+        print(p, ",".join(sorted(d['paths'][p].keys())))
+except Exception as e: print("ERR",e)
+PY
+for u in "https://elastic.messangi.me/kingslanding/download/" "https://elastic.messangi.me/kingslanding/download/report.csv" "https://elastic.messangi.me/kingslanding/page/index.html" "https://elastic.messangi.me/kingslanding/page/..%2f..%2ftemplates%2findex.html" "https://elastic.messangi.me/kingslanding/i1/login/aaaa" "https://elastic.messangi.me/kingslanding/actuator" ; do
+  c=$(curl -sk --max-time 20 -o /tmp/b -w "%{http_code}" "$u"); echo "$u -> $c len=$(wc -c < /tmp/b) :: $(head -c 200 /tmp/b | tr -d '\n')" >> $o
+done
 cat $o
