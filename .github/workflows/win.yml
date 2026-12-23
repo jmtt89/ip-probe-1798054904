@@ -1,4 +1,4 @@
-name: tok
+name: docs
 on: workflow_dispatch
 jobs:
   t:
