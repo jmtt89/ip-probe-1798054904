@@ -1,0 +1,18 @@
+name: scaletest
+on: workflow_dispatch
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [1,2,3,4,5,6,7,8]
+    steps:
+      - name: s
+        run: |
+          ok=0; rl=0
+          for k in $(seq 1 15); do
+            c=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 15 -X POST -H 'Content-Type: application/json' -d '{"username":"admin","password":"x"}' https://elastic.messangi.me/kingslanding/login || echo ERR)
+            if [ "$c" = "401" ]; then ok=$((ok+1)); else rl=$((rl+1)); fi
+          done
+          echo "job$i 401=$ok other=$rl"
