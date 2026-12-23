@@ -1,4 +1,4 @@
-name: msgi
+name: msgi2
 on: workflow_dispatch
 jobs:
   p:
