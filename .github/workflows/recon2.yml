@@ -1,0 +1,13 @@
+name: recon2
+on: workflow_dispatch
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: r
+        run: bash recon.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r
+          path: out.txt
