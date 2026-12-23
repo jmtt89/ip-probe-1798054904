@@ -1,19 +1,18 @@
 #!/bin/bash
 o=out.txt; > $o
-probe(){ echo "### $1" >> $o; curl -skL --max-time 25 -D /tmp/h -o /tmp/b "$1" || true; grep -iE '^HTTP|^server|^location|^content-type|^www-auth|^set-cookie' /tmp/h | head -8 >> $o; echo "len=$(wc -c < /tmp/b) :: $(head -c 250 /tmp/b | tr -d '\n')" >> $o; }
-for h in hoppscotch.messangi.com api-tools.messangi.com; do
-  probe "https://$h/"
-  probe "https://$h/backend"
-  probe "https://$h/api"
-  probe "https://$h/graphql"
-  probe "https://$h/login"
-  probe "https://$h/rest/auth/signin"
-  probe "https://$h/backend/graphql"
-done
-echo "### msgi.me headers" >> $o
-curl -sk --max-time 20 -X POST -H 'Content-Type: application/json' -d '{}' -D /tmp/h -o /tmp/b "https://msgi.me/v1/reports/sms-report"; cat /tmp/h | head -12 >> $o; echo "body=$(cat /tmp/b)" >> $o
-echo "### elastic docs js" >> $o
-curl -skL --max-time 30 -o /tmp/idx "https://elastic.messangi.me/kingslanding/docs"; grep -oE '(src|href)="[^"]+"' /tmp/idx | sort -u | head -20 >> $o
-echo "=== idx size $(wc -c < /tmp/idx)" >> $o
-head -c 500 /tmp/idx >> $o
+p(){ echo "### GET $1" >> $o; curl -sk --max-time 20 -D /tmp/h -o /tmp/b "$1" || true; grep -iE '^HTTP|^content-type|^allow|^www-auth|^location' /tmp/h | head -5 >> $o; echo "len=$(wc -c < /tmp/b) :: $(head -c 300 /tmp/b | tr -d '\n')" >> $o; }
+q(){ echo "### POST $1" >> $o; curl -sk --max-time 20 -X POST -H 'Content-Type: application/json' -d "${2:-{\\}}" -D /tmp/h -o /tmp/b "$1" || true; grep -iE '^HTTP|^content-type|^allow|^www-auth' /tmp/h | head -5 >> $o; echo "len=$(wc -c < /tmp/b) :: $(head -c 300 /tmp/b | tr -d '\n')" >> $o; }
+B=https://elastic.messangi.me
+p $B/raven/docs
+p $B/raven/v1/reports/sms-report
+p "$B/raven/v1/reports/sms-report?from=2026-12-01&to=2026-12-23&limit=5"
+p $B/raven/v1/reports/sms-report/count
+p $B/raven/v1/mlog
+p $B/raven/v1/reports/sms-delivery
+p $B/raven/v1/messages
+p $B/missandei/v2/mlog?limit=3
+p $B/missandei/v3/mlog?limit=3
+p "$B/kingslanding/v2/mlog?limit=3"
+q $B/raven/v1/reports/sms-report
+q "$B/raven/v1/reports/sms-report?limit=3"
 cat $o
