@@ -1,8 +1,7 @@
 name: sprayw
-on:
-  workflow_dispatch:
-    inputs:
-      off: {description: offset, default: '0', required: false}
+on: workflow_dispatch
+env:
+  OFF: 0
 jobs:
   s:
     runs-on: ubuntu-latest
@@ -16,9 +15,9 @@ jobs:
       - name: getwl
         run: curl -sLo pws.txt "https://gist.githubusercontent.com/jmtt89/7c5da21bb9ed9afc5db26c38a9e40fcd/raw/pws.txt" && wc -l pws.txt users.txt
       - name: s
-        run: python3 spray3.py ${{ github.event.inputs.off }} ${{ matrix.i }} 150
+        run: python3 spray3.py $OFF ${{ matrix.i }} 150
       - uses: actions/upload-artifact@v4
         with:
-          name: h${{ matrix.i }}_${{ github.event.inputs.off }}
-          path: hits_${{ github.event.inputs.off }}.json
+          name: h${{ matrix.i }}
+          path: hits_$OFF.json
           if-no-files-found: warn
