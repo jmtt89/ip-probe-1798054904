@@ -1,0 +1,17 @@
+name: ratetest
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: t
+        run: |
+          > out.txt
+          for i in $(seq 1 200); do
+            c=$(curl -sk -o /dev/null -w "%{http_code}" -X POST -H 'Content-Type: application/json' -d "{\"username\":\"gcbank-smpp\",\"password\":\"nope$i\"}" https://elastic.messangi.me/kingslanding/login)
+            echo -n "$c " >> out.txt
+            if [ $((i%20)) -eq 0 ]; then echo >> out.txt; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: r, path: out.txt}
