@@ -11,4 +11,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: out
-          path: out.txt
+          path: |
+            out.txt
+            raven_openapi.json
