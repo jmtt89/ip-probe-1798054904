@@ -1,0 +1,13 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: reach
+        run: |
+          for u in https://elastic.messangi.me/kingslanding/docs https://elastic.messangi.me/kingslanding/v2/myself https://elastic.messangi.me/missandei/v3/mlog; do
+            code=$(curl -sk -o /tmp/o -w "%{http_code} %{size_download}" "$u")
+            echo "URL $u -> $code"
+            head -c 160 /tmp/o; echo
+          done
