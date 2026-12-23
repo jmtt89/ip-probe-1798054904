@@ -1,27 +1,11 @@
-name: win
+name: tok
 on: workflow_dispatch
 jobs:
-  w:
+  t:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        i: [0,1,2,3]
     steps:
-      - name: ip
-        run: curl -s https://api.ipify.org; echo
-      - name: r1
-        run: |
-          for k in $(seq 1 22); do
-            c=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 15 -X POST -H 'Content-Type: application/json' -d '{"username":"admin","password":"x"}' https://elastic.messangi.me/kingslanding/login || echo ERR)
-            printf "%s " $c
-          done; echo
-      - name: sleep
-        run: sleep 90
-      - name: r2
-        run: |
-          for k in $(seq 1 22); do
-            c=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 15 -X POST -H 'Content-Type: application/json' -d '{"username":"admin","password":"x"}' https://elastic.messangi.me/kingslanding/login || echo ERR)
-            printf "%s " $c
-          done; echo
+      - uses: actions/checkout@v4
+      - name: t
+        run: bash recon2.sh
+      - uses: actions/upload-artifact@v4
+        with: {name: r, path: out.txt}
