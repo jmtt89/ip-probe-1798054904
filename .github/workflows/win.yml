@@ -1,16 +1,18 @@
-name: probe
+name: apik
 on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0,1,2,3,4,5,6,7,8,9]
     steps:
       - uses: actions/checkout@v4
       - name: p
-        run: bash recon2.sh
+        run: bash recon2.sh ${{ matrix.i }}
       - uses: actions/upload-artifact@v4
         with:
-          name: out
-          path: |
-            out.txt
-            raven_openapi.json
+          name: o${{ matrix.i }}
+          path: out.txt
