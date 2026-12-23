@@ -1,4 +1,4 @@
-name: stat
+name: msgi
 on: workflow_dispatch
 jobs:
   p:
