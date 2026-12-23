@@ -1,0 +1,16 @@
+name: spray
+on: workflow_dispatch
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - name: s
+        run: python3 spray.py ${{ matrix.i }} 8
+      - uses: actions/upload-artifact@v4
+        with: {name: h${{ matrix.i }}, path: hits_${{ matrix.i }}.json, if-no-files-found: warn}
