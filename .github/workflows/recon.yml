@@ -1,0 +1,25 @@
+name: recon
+on: workflow_dispatch
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - name: r
+        run: |
+          > out.txt
+          for h in psql-prod.messangi.me psql-lla.messangi.me psql-stg.messangi.me bao.messangi.me rabbitmq-qa.internal.messangi.me hoppscotch.messangi.com api-tools.messangi.com api-tools.admin.messangi.me elastic.messangi.me qaenv.messangi.me staging-aws.messangi.me msgi.me loyappty-dev.messangi.me; do
+            c=$(curl -sk -o /tmp/o -w "%{http_code}" --max-time 15 "https://$h/")
+            echo "$h -> $c :: $(head -c 120 /tmp/o | tr -d '\n')" >> out.txt
+          done
+          echo "== bao paths ==" >> out.txt
+          for p in /v1/sys/health /v1/sys/seal-status /v1/secret/data/ /ui/vault/auth; do
+            c=$(curl -sk -o /tmp/o -w "%{http_code}" --max-time 15 "https://bao.messangi.me$p")
+            echo "$p -> $c :: $(head -c 150 /tmp/o | tr -d '\n')" >> out.txt
+          done
+          echo "== psql paths ==" >> out.txt
+          for p in / /api /api/databases /static /login; do
+            c=$(curl -sk -o /tmp/o -w "%{http_code}" --max-time 15 "https://psql-prod.messangi.me$p")
+            echo "$p -> $c :: $(head -c 120 /tmp/o | tr -d '\n')" >> out.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: r, path: out.txt}
