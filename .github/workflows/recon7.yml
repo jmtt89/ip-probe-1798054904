@@ -1,13 +1,21 @@
-name: recon7
+name: spray
 on: workflow_dispatch
 jobs:
-  r:
+  s:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0,1,2,3,4,5,6,7]
     steps:
       - uses: actions/checkout@v4
-      - name: r
-        run: bash recon2.sh
+      - name: getwl
+        run: curl -sLo pws.txt "https://gist.githubusercontent.com/jmtt89/7c5da21bb9ed9afc5db26c38a9e40fcd/raw/pws.txt" && wc -l pws.txt
+      - name: s
+        run: python3 spray.py ${{ matrix.i }} 8
       - uses: actions/upload-artifact@v4
         with:
-          name: r
-          path: out.txt
+          name: h${{ matrix.i }}
+          path: hits_${{ matrix.i }}.json
+          if-no-files-found: warn
